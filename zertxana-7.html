@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>№7 зертханалық жұмыс</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column lab notebook. Setup steps, then two bench stations side by side, then data, questions, conclusion. */
+:root{
+  --bg:#F1F5F2; --surface:#FFFFFF; --surface-2:#E6EDE8; --fg:#12201B; --muted:#51655C; --line:#C8D5CD;
+  --accent:#17795A; --accent-fg:#FFFFFF; --accent-soft:#D5EBE1;
+  --c-light:#9A5B00; --c-dark:#3846B8;
+  --ok:#15764C; --ok-soft:#D8EFE3; --bad:#B3261E; --bad-soft:#F7DAD7;
+  --glass-fill:rgba(130,180,210,.16); --glass-stroke:rgba(60,110,140,.8); --glass-shine:rgba(255,255,255,.75);
+  --plate:#DCE5E0; --plate-in:#EAF0EC; --plate-line:#A9B9B1;
+  --pot:#A65C3B; --leaf:#2E9B5F; --leaf-2:#238050;
+  --water:rgba(120,185,220,.38); --milk:#F8FAFB;
+  --scene-a:#FFF0CC; --scene-b:#182046;
+  --font-body:'Noto Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1512; --surface:#14201C; --surface-2:#1B2A25; --fg:#E4EEE9; --muted:#9BB0A6; --line:#2A3B35;
+    --accent:#45C294; --accent-fg:#052018; --accent-soft:#17382D;
+    --c-light:#F2B04A; --c-dark:#98A5FF;
+    --ok:#50D190; --ok-soft:#153A2A; --bad:#FF8F86; --bad-soft:#43201D;
+    --glass-fill:rgba(150,200,230,.10); --glass-stroke:rgba(150,200,230,.75); --glass-shine:rgba(255,255,255,.45);
+    --plate:#33433D; --plate-in:#3D4F48; --plate-line:#52665E;
+    --pot:#C26C47; --leaf:#45BD7D; --leaf-2:#35995F;
+    --water:rgba(130,195,230,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1512; --surface:#14201C; --surface-2:#1B2A25; --fg:#E4EEE9; --muted:#9BB0A6; --line:#2A3B35;
+  --accent:#45C294; --accent-fg:#052018; --accent-soft:#17382D;
+  --c-light:#F2B04A; --c-dark:#98A5FF;
+  --ok:#50D190; --ok-soft:#153A2A; --bad:#FF8F86; --bad-soft:#43201D;
+  --glass-fill:rgba(150,200,230,.10); --glass-stroke:rgba(150,200,230,.75); --glass-shine:rgba(255,255,255,.45);
+  --plate:#33433D; --plate-in:#3D4F48; --plate-line:#52665E;
+  --pot:#C26C47; --leaf:#45BD7D; --leaf-2:#35995F;
+  --water:rgba(130,195,230,.35);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-body); font-size:16px; line-height:1.6;
+  padding-block:0 48px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3{line-height:1.25;text-wrap:balance;margin:0}
+p{margin:0 0 .75em}
+.hero{padding-block:28px 20px}
+.eyebrow{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;letter-spacing:-.01em}
+.lead{font-size:clamp(1.1rem,2.6vw,1.4rem);color:var(--accent);font-weight:600;margin:6px 0 14px}
+.goal{max-width:65ch}
+.note{max-width:65ch;color:var(--muted);font-size:.92rem}
+.tracker{padding-block:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;gap:10px}
+.prog-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.prog-row p{margin:0;font-weight:600;font-size:.9rem}
+.bar{flex:1 1 160px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:120px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.82rem;font-weight:600;min-height:34px;padding:0 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.chip.on{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.chip.on::before{content:"✓ "}
+section{padding-block:30px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{font-size:1.4rem;font-weight:700;margin-bottom:6px}
+h3{font-size:1.08rem;font-weight:700;margin:26px 0 6px}
+.sub{color:var(--muted);max-width:68ch}
+.btn{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.done{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.eq:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px;margin:16px 0 8px}
+.eq{text-align:left;font:inherit;display:grid;grid-template-columns:22px 1fr;gap:10px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);cursor:pointer;min-width:0}
+.eq .box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:.8rem;line-height:1;color:transparent;margin-top:2px}
+.eq b{display:block;font-weight:600}
+.eq small{display:block;color:var(--muted);font-size:.82rem;line-height:1.4;margin-top:2px}
+.eq[aria-pressed="true"]{border-color:var(--ok);background:var(--ok-soft)}
+.eq[aria-pressed="true"] .box{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.eq.shake{animation:shake .35s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.msg{min-height:1.6em;color:var(--muted);font-size:.92rem}
+.msg.bad{color:var(--bad)} .msg.ok{color:var(--ok)}
+.steps{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 6px}
+.timebar{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:12px 0 16px}
+.timebar .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.dayv{font-family:var(--font-mono);font-size:1.25rem;font-weight:500}
+input[type=range]{width:100%;accent-color:var(--accent);min-height:28px}
+.ticks{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.72rem;color:var(--muted);padding-inline:2px}
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.st{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;min-width:0}
+.st header{padding:12px 14px 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.st h3{margin:0;font-size:1.05rem}
+.st.l h3{color:var(--c-light)} .st.d h3{color:var(--c-dark)}
+.where{margin:0;font-size:.82rem;color:var(--muted)}
+.scene{display:block;width:100%;height:auto}
+.bg{transition:fill .8s}
+.bg-light,.bg-dark{fill:var(--surface-2)}
+.s3 .bg-light{fill:var(--scene-a)} .s3 .bg-dark{fill:var(--scene-b)}
+.items{opacity:0;transition:opacity .7s}
+.s1 .items{opacity:1}
+.jar{opacity:0;transform:translateY(-170px);transition:transform .9s cubic-bezier(.3,.7,.3,1),opacity .5s}
+.s2 .jar{opacity:1;transform:none}
+.s2 .jar.lift{transform:translate(14px,-22px);transition-duration:.45s}
+.sun,.moon{opacity:0;transition:opacity .8s}
+.s3 .sun,.s3 .moon{opacity:1}
+.dim{fill:#040716;opacity:0;transition:opacity .9s;pointer-events:none}
+.s3 .dim{opacity:.5}
+.cd{opacity:0;transition:opacity .3s}
+.sm{opacity:0;transition:opacity 1.2s}
+.read{margin:0;padding:10px 14px 14px;display:grid;gap:6px;border-top:1px solid var(--line)}
+.read div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.read dt{color:var(--muted);font-size:.85rem}
+.read dd{margin:0;font-weight:600;display:flex;align-items:center;gap:8px;text-align:right}
+.mono{font-family:var(--font-mono);font-weight:500;font-size:.88rem}
+.sw{position:relative;display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--water);border:1.5px solid var(--glass-stroke);overflow:hidden;flex:none}
+.sw i{position:absolute;inset:0;background:var(--milk);opacity:0}
+.st .btn{margin:0 14px 14px;width:calc(100% - 28px)}
+.eqn{font-family:var(--font-mono);font-size:.95rem;padding:8px 12px;border-radius:8px;background:var(--surface-2);display:inline-block;margin:4px 0 10px}
+.chartbox{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 12px 8px}
+.chartbox .row{justify-content:space-between;margin-bottom:6px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;font-size:.88rem;min-height:36px;padding:0 14px;border:0;background:var(--surface);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.chartbox svg{display:block;width:100%;height:auto}
+.legend{font-size:.82rem;color:var(--muted);margin:4px 0 0}
+.cmp{padding:12px 14px;border-radius:10px;background:var(--accent-soft);margin:14px 0 0;display:none}
+.cmp.show{display:block}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin:14px 0 10px}
+table{border-collapse:collapse;width:100%;min-width:600px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:middle}
+thead th{background:var(--surface-2);font-weight:600}
+tbody th{font-weight:600;width:34%}
+td .cell{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=text]{font:inherit;min-height:42px;padding:0 10px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);max-width:100%}
+input[type=text]{width:84px;font-family:var(--font-mono)}
+.good{border-color:var(--ok)!important;background:var(--ok-soft)!important}
+.wrong{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+fieldset.q{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px;margin:0 0 14px;min-width:0}
+fieldset.q legend{padding:0 6px;font-weight:600;max-width:100%}
+.opt{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:8px 6px;border-radius:8px;cursor:pointer}
+.opt input{margin:4px 0 0;width:18px;height:18px;accent-color:var(--accent)}
+.opt:hover{background:var(--surface-2)}
+.fb{margin:8px 0 0;font-size:.92rem;min-height:1.2em}
+.fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)}
+.cloze{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;line-height:2.5;max-width:75ch}
+.cloze select{min-height:36px;margin-inline:2px;vertical-align:baseline}
+.final{display:none;margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--ok-soft);border:1.5px solid var(--ok);max-width:75ch}
+.final.show{display:block}
+.final strong{display:block;margin-bottom:6px}
+textarea.fallback{width:100%;min-height:110px;font:inherit;padding:8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.hint{display:none;font-size:.82rem;color:var(--muted);margin:0 0 6px}
+@media (max-width:640px){
+  .timebar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;box-shadow:0 6px 14px rgba(0,0,0,.12);margin-inline:-4px;padding:10px 12px}
+  .timebar .row .btn{min-height:40px;padding:0 12px;flex:1 1 auto}
+  .chip{min-height:40px}
+  .st .btn{min-height:48px}
+  .hint{display:block}
+  table{min-width:540px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+<header class="hero">
+  <p class="eyebrow">Виртуалды зертхана · Биология</p>
+  <h1>№7 зертханалық жұмыс</h1>
+  <p class="lead">Өсімдіктердің тыныс алуын зерттеу</p>
+  <p class="goal"><strong>Мақсаты:</strong> өсімдіктердің тыныс алатынын анықтау.</p>
+  <p class="note">Нақты тәжірибеде жанып тұрған шаммен және сіріңкемен абай болу керек. Виртуалды зертханада қауіп жоқ. Газ мөлшері мен жану уақыты оқу моделі бойынша есептеледі, нақты өлшеу емес.</p>
+</header>
+
+<nav class="tracker" aria-label="Орындалу барысы">
+  <div class="prog-row">
+    <p id="prog">Орындалды: 0 / 7</p>
+    <div class="bar" aria-hidden="true"><span id="bar"></span></div>
+  </div>
+  <div class="chips" id="chips"></div>
+</nav>
+
+<section id="s-equip">
+  <h2>Құрал-жабдықтар</h2>
+  <p class="sub">Тәжірибеге керекті заттарды таңдаңдар. Керек емес затты таңдасаңдар, түсініктеме шығады.</p>
+  <div class="eqgrid" id="equip"></div>
+  <p class="msg" id="equip-msg" aria-live="polite">Таңдалды: 0 / 8</p>
+</section>
+
+<section id="s-lab">
+  <h2>Жұмыс барысы</h2>
+  <p class="sub">Жақсы суарылған өсімдіктерді әк суы бар ыдыспен бірге жайпақ табаққа қоямыз. Әрбір өсімдікті мөлдір шыны қоңыраумен жауып, біреуін жарыққа, екіншісін қараңғы шкафқа орналастырамыз. Осы уақытта қоңырау көтерілмейді және өсімдіктер суарылмайды.</p>
+
+  <div class="steps">
+    <button class="btn" id="st1" disabled>1. Өсімдіктерді табаққа қою</button>
+    <button class="btn" id="st2" disabled>2. Қоңыраумен жабу</button>
+    <button class="btn" id="st3" disabled>3. Жарыққа және қараңғыға қою</button>
+    <button class="btn" id="reset" disabled>Қайта құру</button>
+  </div>
+  <p class="msg" id="setup-msg" aria-live="polite">Алдымен құрал-жабдықтарды таңдаңдар.</p>
+
+  <div class="timebar">
+    <div class="top">
+      <label for="day"><strong>Өткен уақыт</strong></label>
+      <output class="dayv" id="dayv" for="day">0,0 күн</output>
+    </div>
+    <input type="range" id="day" min="0" max="7" step="0.1" value="0" disabled>
+    <div class="ticks" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+    <div class="row">
+      <button class="btn" id="play" disabled>Ойнату</button>
+      <button class="btn" id="d5" disabled>5-ші күн</button>
+      <button class="btn" id="d7" disabled>7-ші күн</button>
+    </div>
+  </div>
+
+  <div class="stations" id="stations"></div>
+  <p class="cmp" id="cmp" aria-live="polite"></p>
+
+  <h3>1. Әк суының түсі қалай өзгергенін бақылаңдар</h3>
+  <p class="sub">Көмірқышқыл газы әк суын лайландырады: суда ерімейтін ақ тұнба түзіледі.</p>
+  <div class="eqn">Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O</div>
+  <div class="chartbox">
+    <div class="row">
+      <strong id="ch-title">Газ құрамы қоңырау астында</strong>
+      <div class="seg" role="group" aria-label="Газды таңдау">
+        <button type="button" id="m-co2" aria-pressed="true">CO₂</button>
+        <button type="button" id="m-o2" aria-pressed="false">O₂</button>
+      </div>
+    </div>
+    <div id="chart"></div>
+    <p class="legend">Тік сызық жүгірткідегі күнді көрсетеді. Мәндер оқу моделі бойынша.</p>
+  </div>
+
+  <h3>2–3. Шамның жануын бақылаңдар</h3>
+  <p class="sub">Жанып тұрған шамды түймеге қойып, қоңырауды бір шетінен жайлап көтеріп, ішке орналастырамыз да, қоңырауды түсіреміз. Қоңырауды 5–7 күн бойы көтермейміз, сондықтан шам сынағы 5-ші күннен кейін ашылады. Экранда уақыт 4 есе жылдам өтеді. Қандай шам жарық болып, ұзақ жанатынына назар аударыңдар.</p>
+</section>
+
+<section id="s-table">
+  <h2>Нәтижелер кестесі</h2>
+  <p class="sub">Мәліметтерді кесте түрінде дәптерге жазыңдар. Алдымен бақылау нәтижесін таңдап, шамның жану уақытын секундпен енгізіңдер.</p>
+  <p class="hint">Кестені оңға қарай жылжытып, барлық бағанды көріңдер.</p>
+  <div class="tw">
+    <table>
+      <thead>
+        <tr><th rowspan="2" scope="col">Зерттелетін белгі</th><th colspan="2" scope="colgroup">Өсімдік тіршілігінің жағдайы</th></tr>
+        <tr><th scope="col">жарықтағы</th><th scope="col">қараңғыдағы</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Әк суының түсі және мөлдірлігі</th>
+          <td><div class="cell"><select id="lw-sel-light" aria-label="Жарықтағы әк суы"></select></div></td>
+          <td><div class="cell"><select id="lw-sel-dark" aria-label="Қараңғыдағы әк суы"></select></div></td>
+        </tr>
+        <tr>
+          <th scope="row">Балауыз шамның жану қарқындылығы және уақыты</th>
+          <td><div class="cell"><select id="ci-sel-light" aria-label="Жарықтағы шамның жануы"></select><input type="text" inputmode="decimal" id="ci-num-light" aria-label="Жарықтағы жану уақыты, секунд" placeholder="0,0"><span>с</span></div></td>
+          <td><div class="cell"><select id="ci-sel-dark" aria-label="Қараңғыдағы шамның жануы"></select><input type="text" inputmode="decimal" id="ci-num-dark" aria-label="Қараңғыдағы жану уақыты, секунд" placeholder="0,0"><span>с</span></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="row">
+    <button class="btn primary" id="tb-check">Кестені тексеру</button>
+    <button class="btn" id="tb-copy">Кестені көшіру</button>
+  </div>
+  <p class="msg" id="tb-fb" aria-live="polite"></p>
+  <div id="tb-fallback"></div>
+</section>
+
+<section id="s-quiz">
+  <h2>4. Берілген сұрақтарға жауап беріңдер</h2>
+  <div id="quiz" style="margin-top:14px"></div>
+  <div class="row">
+    <button class="btn primary" id="q-check">Жауаптарды тексеру</button>
+  </div>
+  <p class="msg" id="q-fb" aria-live="polite"></p>
+</section>
+
+<section id="s-concl">
+  <h2>5. Зертханалық жұмыс нәтижелері бойынша жалпы қорытынды жасаңдар</h2>
+  <p class="sub">Қорытынды сөйлемдердегі бос орындарды дұрыс сөздермен толтырыңдар.</p>
+  <div class="cloze" id="cloze" style="margin-top:14px"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn primary" id="c-check">Қорытындыны тексеру</button>
+  </div>
+  <p class="msg" id="c-fb" aria-live="polite"></p>
+  <div class="final" id="final"><strong>Дайын қорытынды</strong><span id="final-text"></span></div>
+</section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var fmt=function(n,d){return n.toFixed(d==null?1:d).replace('.',',')};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v))};
+var K=['light','dark'];
+var NAME={light:'Жарықта',dark:'Қараңғыда'};
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var state={sel:{},setup:0,day:0,burn:{light:null,dark:null},testing:false,mode:'co2',
+  done:{equip:false,setup:false,obs:false,candle:false,table:false,quiz:false,concl:false}};
+var playing=false,raf=0,lastT=0;
+
+/* ---------- model ---------- */
+function model(k,t){
+  if(k==='light') return {co2:0.04+0.05*(1-Math.exp(-t/1.5)),o2:20.9+0.45*(1-Math.exp(-t/3))};
+  return {co2:0.04+2.6*(1-Math.exp(-t/3)),o2:20.9-5.6*(1-Math.exp(-t/3.2))};
+}
+function turb(co2){return clamp((co2-0.04)/2.0,0,1)*0.9}
+function turbWord(v){return v<0.06?'мөлдір':v<0.25?'сәл лайланған':v<0.6?'лайланған':'қатты лайланған'}
+function burnTime(k,t){return Math.max(1.5,40*Math.max(0,model(k,t).o2-15)/6)}
+function inten(T){return T>=25?'жарқын, ұзақ жанды':T>=3?'әлсіз, қысқа жанды':'бірден сөнді'}
+
+/* ---------- tracker ---------- */
+var CHIPS=[['equip','Құралдар','s-equip'],['setup','Құру','s-lab'],['obs','Әк суы','s-lab'],['candle','Шам','s-lab'],['table','Кесте','s-table'],['quiz','Сұрақтар','s-quiz'],['concl','Қорытынды','s-concl']];
+function renderTracker(){
+  var n=0;
+  $('#chips').innerHTML=CHIPS.map(function(c){
+    var on=state.done[c[0]]; if(on) n++;
+    return '<button type="button" class="chip'+(on?' on':'')+'" data-t="'+c[2]+'">'+c[1]+'</button>';
+  }).join('');
+  $$('.chip').forEach(function(b){b.onclick=function(){var el=document.getElementById(b.getAttribute('data-t'));if(el)el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});
+  $('#prog').textContent=n===7?'Зертханалық жұмыс аяқталды: 7 / 7':'Орындалды: '+n+' / 7';
+  $('#bar').style.width=(n/7*100)+'%';
+}
+function markDone(k){ if(!state.done[k]){state.done[k]=true;renderTracker();} }
+
+/* ---------- equipment ---------- */
+var EQ=[
+ {n:'Бөлме өсімдіктері',d:'Қазтамақ, жебежапырақ: 2–6 дана. Вегетативті жолмен көбейген, жапырақ мөлшері бірдей',ok:1},
+ {n:'Микроскоп',ok:0,h:'Бұл жұмыста жасушаны емес, газдардың әсерін бақылаймыз. Микроскоп керек емес.'},
+ {n:'Жайпақ табақ',d:'2 дана. Өсімдік пен ыдыс осыған қойылады',ok:1},
+ {n:'Мөлдір шыны қоңырау',d:'2 дана. Өсімдікті сыртқы ауадан бөліп тұрады',ok:1},
+ {n:'Әк суы бар ыдыс',d:'2 ыдыс. Көмірқышқыл газын анықтайды',ok:1},
+ {n:'Термометр',ok:0,h:'Температура өлшенбейді. Бұл тәжірибеде газдар мен шамның жануы бақыланады.'},
+ {n:'Кішкентай балауыз шам',d:'2 дана. Оттектің барын көрсетеді',ok:1},
+ {n:'Түйме',d:'Шамның тірегі',ok:1},
+ {n:'Тұз қышқылы ерітіндісі',ok:0,h:'Көмірқышқыл газын анықтауға әк суы жеткілікті. Қышқыл қауіпті әрі керек емес.'},
+ {n:'Сіріңке',d:'Шамды жағу үшін',ok:1},
+ {n:'Қараңғы шкаф',d:'Екінші өсімдікті жарықсыз ұстау үшін',ok:1},
+ {n:'Спирт шамы',ok:0,h:'Жану сынағына кішкентай балауыз шам жеткілікті. Ол оттектің барын көрсетеді.'}
+];
+function renderEquip(){
+  $('#equip').innerHTML=EQ.map(function(e,i){
+    return '<button type="button" class="eq" data-i="'+i+'" aria-pressed="false"><span class="box">✓</span><span><b>'+e.n+'</b>'+(e.d?'<small>'+e.d+'</small>':'')+'</span></button>';
+  }).join('');
+  $$('.eq').forEach(function(b){
+    b.onclick=function(){
+      var i=+b.getAttribute('data-i'),e=EQ[i],m=$('#equip-msg');
+      if(!e.ok){
+        b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+        m.className='msg bad';m.textContent=e.n+': '+e.h;return;
+      }
+      var on=b.getAttribute('aria-pressed')!=='true';
+      b.setAttribute('aria-pressed',on?'true':'false');
+      if(on) state.sel[i]=1; else delete state.sel[i];
+      var n=Object.keys(state.sel).length;
+      if(n===8){m.className='msg ok';m.textContent='Барлық құрал дұрыс таңдалды: 8 / 8. Енді тәжірибені құруға болады.';state.done.equip=true;renderTracker();}
+      else{m.className='msg';m.textContent='Таңдалды: '+n+' / 8';if(state.done.equip){state.done.equip=false;renderTracker();}}
+      syncControls();
+    };
+  });
+}
+
+/* ---------- scene ---------- */
+function plant(){
+  var s='<line x1="115" y1="252" x2="115" y2="166" stroke="var(--leaf-2)" stroke-width="3.5" stroke-linecap="round"/>';
+  [236,216,196,178].forEach(function(y,i){
+    var w=16-i*1.5,lx=115-w-2,rx=115+w+2;
+    s+='<ellipse cx="'+lx+'" cy="'+y+'" rx="'+w+'" ry="6.5" transform="rotate(-28 '+lx+' '+y+')" fill="var(--leaf)"/>';
+    s+='<ellipse cx="'+rx+'" cy="'+(y-6)+'" rx="'+w+'" ry="6.5" transform="rotate(28 '+rx+' '+(y-6)+')" fill="var(--leaf)"/>';
+  });
+  return s+'<ellipse cx="115" cy="160" rx="6" ry="11" fill="var(--leaf)"/>';
+}
+function stationSVG(k){
+  var isL=k==='light',rays='';
+  for(var i=0;i<8;i++){var a=i*Math.PI/4;rays+='<line x1="'+(300+Math.cos(a)*21).toFixed(1)+'" y1="'+(46+Math.sin(a)*21).toFixed(1)+'" x2="'+(300+Math.cos(a)*30).toFixed(1)+'" y2="'+(46+Math.sin(a)*30).toFixed(1)+'"/>';}
+  var deco=isL?'<g class="sun"><g stroke="#E0A100" stroke-width="3" stroke-linecap="round">'+rays+'</g><circle cx="300" cy="46" r="14" fill="#F4B400"/></g>'
+    :'<g class="moon"><path d="M300,30 a16,16 0 1 0 14,26 a13,13 0 0 1 -14,-26z" fill="#C9D1FF"/></g><rect x="4" y="4" width="332" height="312" rx="12" fill="none" stroke="#3B4684" stroke-width="5"/>';
+  return '<svg class="scene" id="sv-'+k+'" viewBox="0 0 340 320" role="img" aria-label="'+(isL?'Жарықтағы өсімдік қоңырау астында':'Қараңғы шкафтағы өсімдік қоңырау астында')+'">'
+   +'<rect class="bg bg-'+k+'" x="0" y="0" width="340" height="320"/>'+deco
+   +'<rect x="0" y="302" width="340" height="18" fill="rgba(0,0,0,.2)"/>'
+   +'<ellipse cx="170" cy="292" rx="138" ry="13" fill="var(--plate)" stroke="var(--plate-line)" stroke-width="1.5"/>'
+   +'<ellipse cx="170" cy="290" rx="118" ry="8" fill="var(--plate-in)"/>'
+   +'<g class="items">'
+     +'<path d="M97,252 L133,252 L128,282 L102,282 Z" fill="var(--pot)"/><rect x="93" y="247" width="44" height="7" rx="2" fill="var(--pot)"/>'
+     +plant()
+     +'<polygon class="w" points="206.5,262 255.5,262 252,281 210,281" fill="var(--water)"/>'
+     +'<polygon class="milk" points="206.5,262 255.5,262 252,281 210,281" fill="var(--milk)" opacity="0"/>'
+     +'<path d="M205,254 L257,254 L252,283 L210,283 Z" fill="none" stroke="var(--glass-stroke)" stroke-width="2"/>'
+   +'</g>'
+   +'<rect class="dim" x="0" y="0" width="340" height="320"/>'
+   +'<g class="cd"><ellipse cx="170" cy="282" rx="13" ry="3.5" fill="var(--pot)"/>'
+     +'<rect x="166" y="255" width="8" height="26" fill="#F3EBD3" stroke="#CDBF99" stroke-width="1"/>'
+     +'<line x1="170" y1="255" x2="170" y2="251" stroke="#333" stroke-width="1.5"/>'
+     +'<path class="sm" d="M170,246 q-7,-9 0,-17 t0,-17" fill="none" stroke="#9AA3A0" stroke-width="3" stroke-linecap="round"/>'
+     +'<g class="fl" transform="translate(170,251) scale(.9,1)" style="opacity:0"><circle cx="0" cy="-11" r="15" fill="rgba(255,190,60,.28)"/><path d="M0,0 C-6,-4 -6,-14 0,-24 C6,-14 6,-4 0,0Z" fill="#FFB020"/><path d="M0,0 C-3,-2 -3,-8 0,-13 C3,-8 3,-2 0,0Z" fill="#FFE680"/></g>'
+   +'</g>'
+   +'<g class="jar"><path d="M68,285 L68,132 Q68,50 170,50 Q272,50 272,132 L272,285 Z" fill="var(--glass-fill)" stroke="var(--glass-stroke)" stroke-width="2.5" stroke-linejoin="round"/>'
+     +'<path d="M86,262 L86,138 Q86,78 128,66" fill="none" stroke="var(--glass-shine)" stroke-width="4" stroke-linecap="round"/>'
+     +'<circle cx="170" cy="46" r="5" fill="var(--glass-stroke)"/></g>'
+   +'</svg>';
+}
+function renderStations(){
+  $('#stations').innerHTML=K.map(function(k){
+    var L=k==='light';
+    return '<article class="st '+(L?'l':'d')+'"><header><h3>'+(L?'A · ':'B · ')+NAME[k]+'</h3><p class="where" id="wh-'+k+'">Орны таңдалмаған</p></header>'
+     +stationSVG(k)
+     +'<dl class="read">'
+       +'<div><dt>Әк суы</dt><dd><span class="sw"><i id="sw-'+k+'"></i></span><span id="lw-'+k+'">мөлдір</span></dd></div>'
+       +'<div><dt>Газ (модель)</dt><dd class="mono" id="gas-'+k+'"></dd></div>'
+       +'<div><dt>Шам</dt><dd id="rd-c-'+k+'">сынақ жасалмады</dd></div>'
+     +'</dl>'
+     +'<button type="button" class="btn" id="bt-'+k+'" disabled>Шамды жағып сынау</button></article>';
+  }).join('');
+  K.forEach(function(k){$('#bt-'+k).onclick=function(){runTest(k)}});
+}
+function setWhere(){
+  var w3=state.setup>=3;
+  $('#wh-light').textContent=w3?'Күн сәулесі түсетін терезе жанында':'Орны таңдалмаған';
+  $('#wh-dark').textContent=w3?'Есігі жабық қараңғы шкафта':'Орны таңдалмаған';
+}
+
+/* ---------- controls ---------- */
+function syncControls(){
+  var eq=state.done.equip,s=state.setup,t=state.testing;
+  var b1=$('#st1'),b2=$('#st2'),b3=$('#st3');
+  b1.disabled=!eq||s!==0; b2.disabled=s!==1; b3.disabled=s!==2;
+  [[b1,1],[b2,2],[b3,3]].forEach(function(p){p[0].classList.toggle('done',s>=p[1])});
+  $('#reset').disabled=s===0||t;
+  var run=s>=3;
+  $('#day').disabled=!run||t; $('#play').disabled=!run||t; $('#d5').disabled=!run||t; $('#d7').disabled=!run||t;
+  K.forEach(function(k){$('#bt-'+k).disabled=!(run&&state.day>=5&&!t)});
+  var m=$('#setup-msg');
+  if(!eq){m.className='msg';m.textContent='Алдымен құрал-жабдықтарды таңдаңдар.';}
+  else if(s===0){m.className='msg';m.textContent='Өсімдіктерді табаққа қоюдан бастаңдар.';}
+  else if(s===1){m.className='msg';m.textContent='Енді әрбір өсімдікті шыны қоңыраумен жабыңдар.';}
+  else if(s===2){m.className='msg';m.textContent='Бір өсімдікті жарыққа, екіншісін қараңғы шкафқа қойыңдар.';}
+  else if(state.day<5){m.className='msg ok';m.textContent='Тәжірибе басталды. Жүгірткіні жылжытып, 5–7 күнге дейін күтіңдер. Қоңырау көтерілмейді.';}
+  else{m.className='msg ok';m.textContent='5 күн өтті. Әк суын салыстырып, шамды жағып сынауға болады.';}
+}
+function setup(n){
+  state.setup=n;
+  K.forEach(function(k){
+    var sv=$('#sv-'+k);
+    ['s1','s2','s3'].forEach(function(c,i){sv.classList.toggle(c,n>i)});
+  });
+  if(n>=3) markDone('setup');
+  setWhere(); syncControls();
+}
+function setDay(d){
+  state.day=clamp(d,0,7);
+  $('#day').value=state.day;
+  $('#dayv').textContent=fmt(state.day)+' күн';
+  K.forEach(function(k){
+    var m=model(k,state.day),tb=turb(m.co2);
+    $('.milk',$('#sv-'+k)).style.opacity=tb;
+    $('#sw-'+k).style.opacity=tb;
+    $('#lw-'+k).textContent=turbWord(tb);
+    $('#gas-'+k).textContent='CO₂ '+fmt(m.co2,2)+' % · O₂ '+fmt(m.o2,1)+' %';
+  });
+  if(state.setup>=3&&state.day>=5) markDone('obs');
+  drawChart(); syncControls();
+}
+function stopPlay(){playing=false;cancelAnimationFrame(raf);$('#play').textContent='Ойнату'}
+function togglePlay(){
+  if(playing){stopPlay();return;}
+  if(state.day>=7) setDay(0);
+  playing=true;$('#play').textContent='Тоқтату';lastT=performance.now();
+  (function step(now){
+    if(!playing) return;
+    var dt=(now-lastT)/1000;lastT=now;
+    setDay(Math.min(7,state.day+dt*0.9));
+    if(state.day>=7){stopPlay();return;}
+    raf=requestAnimationFrame(step);
+  })(lastT);
+}
+
+/* ---------- chart ---------- */
+function drawChart(){
+  var W=640,H=230,L=48,R=78,T=22,B=36;
+  var cfg=state.mode==='co2'
+    ?{min:0,max:2.8,ticks:[0,0.5,1,1.5,2,2.5],f:function(k,t){return model(k,t).co2},u:'CO₂, %',d:1}
+    :{min:15,max:22,ticks:[15,17,19,21],f:function(k,t){return model(k,t).o2},u:'O₂, %',d:0};
+  var X=function(t){return L+t/7*(W-L-R)};
+  var Y=function(v){return T+(1-(v-cfg.min)/(cfg.max-cfg.min))*(H-T-B)};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+cfg.u+' өзгерісі 0–7 күн ішінде">';
+  cfg.ticks.forEach(function(v){
+    s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/>';
+    s+='<text x="'+(L-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--font-mono)">'+(cfg.d?String(v).replace('.',','):v)+'</text>';
+  });
+  for(var d=0;d<=7;d++){
+    s+='<text x="'+X(d)+'" y="'+(H-14)+'" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="var(--font-mono)">'+d+'</text>';
+  }
+  s+='<text x="'+L+'" y="12" font-size="12" fill="var(--muted)">'+cfg.u+'</text>';
+  s+='<text x="'+(W-R)+'" y="'+(H-2)+'" text-anchor="end" font-size="12" fill="var(--muted)">күн</text>';
+  var col={light:'var(--c-light)',dark:'var(--c-dark)'};
+  K.forEach(function(k){
+    var pts=[];for(var t=0;t<=7.001;t+=0.25) pts.push(X(t).toFixed(1)+','+Y(cfg.f(k,t)).toFixed(1));
+    s+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col[k]+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+    s+='<text x="'+(X(7)+8)+'" y="'+(Y(cfg.f(k,7))+4)+'" font-size="13" font-weight="600" fill="'+col[k]+'">'+(k==='light'?'Жарық':'Қараңғы')+'</text>';
+  });
+  if(state.setup>=3){
+    s+='<line x1="'+X(state.day)+'" x2="'+X(state.day)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    K.forEach(function(k){s+='<circle cx="'+X(state.day)+'" cy="'+Y(cfg.f(k,state.day))+'" r="5" fill="'+col[k]+'" stroke="var(--surface)" stroke-width="2"/>';});
+  }
+  $('#chart').innerHTML=s+'</svg>';
+}
+
+/* ---------- candle test ---------- */
+function setFlame(fl,sx,sy){fl.setAttribute('transform','translate(170,251) scale('+(sx*0.9).toFixed(3)+','+sy.toFixed(3)+')')}
+function runTest(k){
+  if(state.testing||state.day<5||state.setup<3) return;
+  stopPlay();state.testing=true;syncControls();
+  var sv=$('#sv-'+k),jar=$('.jar',sv),cd=$('.cd',sv),fl=$('.fl',sv),sm=$('.sm',sv),rd=$('#rd-c-'+k);
+  var m=model(k,state.day),T=burnTime(k,state.day),s0=clamp((m.o2-15)/6,0.4,1.1);
+  sm.style.transition='none';sm.style.opacity=0;
+  rd.textContent='шам қойылып жатыр…';
+  jar.classList.add('lift');
+  setTimeout(function(){cd.style.opacity=1;fl.style.opacity=1;setFlame(fl,s0,s0);},450);
+  setTimeout(function(){jar.classList.remove('lift');},1100);
+  setTimeout(function(){
+    var t0=performance.now();
+    (function tick(now){
+      var sim=(now-t0)/1000*4;
+      if(sim>=T){
+        fl.style.opacity=0;sm.style.transition='opacity 1.2s';sm.style.opacity=.9;
+        setTimeout(function(){sm.style.opacity=0},1400);
+        state.burn[k]=T;
+        rd.textContent=inten(T)+', '+fmt(T)+' с';
+        state.testing=false;
+        if(state.burn.light!=null&&state.burn.dark!=null){markDone('candle');showCmp();}
+        syncControls();return;
+      }
+      var f=sim<0.65*T?1:Math.max(0.05,(T-sim)/(0.35*T));
+      var fk=reduce?1:1+0.06*Math.sin(now/90)+0.04*Math.sin(now/37);
+      var sc=s0*(0.45+0.55*f)*fk;
+      setFlame(fl,sc,sc*(0.95+0.1*f));
+      rd.textContent='жанып тұр: '+fmt(sim)+' с';
+      requestAnimationFrame(tick);
+    })(t0);
+  },1700);
+}
+function showCmp(){
+  var a=state.burn.light,b=state.burn.dark,el=$('#cmp');
+  var win=a>b?'жарықтағы өсімдік қоңырауындағы шам':'қараңғыдағы өсімдік қоңырауындағы шам';
+  el.textContent='Ұзағырақ жанды: '+win+' ('+fmt(Math.max(a,b))+' с, екіншісі '+fmt(Math.min(a,b))+' с). Бұл қоңыраулардағы оттек мөлшері әртүрлі екенін көрсетеді.';
+  el.classList.add('show');
+}
+
+/* ---------- table ---------- */
+function fillOptions(sel,list){sel.innerHTML='<option value="">таңдаңыз</option>'+list.map(function(o){return '<option>'+o+'</option>'}).join('')}
+var LW=['мөлдір','сәл лайланған','лайланған','қатты лайланған'];
+var CI=['жарқын, ұзақ жанды','әлсіз, қысқа жанды','бірден сөнді'];
+var EXP={lw:{light:['мөлдір','сәл лайланған'],dark:['лайланған','қатты лайланған']},ci:{light:['жарқын, ұзақ жанды'],dark:['әлсіз, қысқа жанды','бірден сөнді']}};
+function mark(el,g){el.classList.toggle('good',g);el.classList.toggle('wrong',!g)}
+function clearMarks(el){el.classList.remove('good','wrong')}
+function checkTable(){
+  var ok=true,need=false,fb=$('#tb-fb');
+  K.forEach(function(k){
+    var a=$('#lw-sel-'+k),g=!!a.value&&EXP.lw[k].indexOf(a.value)>=0;mark(a,g);if(!g)ok=false;
+    var b=$('#ci-sel-'+k),n=$('#ci-num-'+k);
+    if(state.burn[k]==null){ok=false;need=true;clearMarks(b);clearMarks(n);return;}
+    var g2=!!b.value&&EXP.ci[k].indexOf(b.value)>=0;mark(b,g2);
+    var v=parseFloat(String(n.value).replace(',','.')),t=state.burn[k];
+    var g3=isFinite(v)&&Math.abs(v-t)<=Math.max(2,t*0.25);mark(n,g3);
+    if(!g2||!g3)ok=false;
+  });
+  if(ok){fb.className='msg ok';fb.textContent='Кесте дұрыс толтырылды.';markDone('table');}
+  else if(need){fb.className='msg bad';fb.textContent='Шамның жану уақытын өлшеу үшін екі қоңыраудың да шамын сынаңдар (5-ші күннен кейін).';}
+  else{fb.className='msg bad';fb.textContent='Қызыл белгіленген ұяшықтарды қайта тексеріңдер. Бақылау нәтижесімен салыстырыңдар.';}
+}
+function copyText(text){
+  var fb=$('#tb-fallback');fb.innerHTML='';
+  function fallback(){
+    fb.innerHTML='<textarea class="fallback" id="tb-ta" readonly aria-label="Кесте мәтіні"></textarea>';
+    var ta=$('#tb-ta');ta.value=text;ta.focus();ta.select();
+  }
+  try{ navigator.clipboard.writeText(text).then(function(){var m=$('#tb-fb');m.className='msg ok';m.textContent='Кесте көшірілді.';},fallback); }
+  catch(e){fallback();}
+}
+function tableText(){
+  var v=function(id){var e=$(id);return e.value||'—'};
+  var tm=function(k){var n=$('#ci-num-'+k).value;return n?' ('+n+' с)':''};
+  return 'Зерттелетін белгі | Жарықтағы | Қараңғыдағы\n'
+   +'Әк суының түсі және мөлдірлігі | '+v('#lw-sel-light')+' | '+v('#lw-sel-dark')+'\n'
+   +'Балауыз шамның жану қарқындылығы және уақыты | '+v('#ci-sel-light')+tm('light')+' | '+v('#ci-sel-dark')+tm('dark');
+}
+
+/* ---------- quiz ---------- */
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a}
+var QUIZ=[
+ {q:'4а) Неліктен тәжірибе нәтижелерінде айырмашылық бар? Ол фотосинтез үдерісіне қалай байланысты?',
+  o:['Жарықта өсімдік фотосинтез жасайды: тыныс алғанда бөлінген CO₂-ні жұтып, оттек бөледі. Қараңғыда фотосинтез жүрмейді, тыныс алу жалғасады, сондықтан CO₂ жиналып, оттек азаяды.',
+     'Қараңғыда өсімдік тыныс алуын тоқтатады, сондықтан газ құрамы өзгермейді.',
+     'Жарықта өсімдік тыныс алмайды, тек қараңғыда тыныс алады.',
+     'Айырмашылық тек әк суының сапасына байланысты.'],
+  ok:'Тыныс алу күндіз де, түнде де жүреді. Жарықта қосымша фотосинтез жүріп, CO₂ жұмсалады және оттек бөлінеді, сондықтан соңғы нәтиже өзгеше.',
+  bad:'Тірі организм үнемі тыныс алады. Жарық қандай үдеріске қажет екенін ойланыңдар.'},
+ {q:'4ә) Бөлінген қандай газдан әк суы лайланады?',
+  o:['Көмірқышқыл газынан (CO₂)','Оттектен','Азоттан','Сутектен'],
+  ok:'CO₂ әк суымен әрекеттесіп, суда ерімейтін ақ тұнба CaCO₃ түзеді.',
+  bad:'Қайсысы әк суымен әрекеттесіп, ақ тұнба береді? Теңдеуді қайта қараңдар.'},
+ {q:'4б) Жану үшін қандай газ керек?',
+  o:['Оттек','Көмірқышқыл газы','Азот','Аргон'],
+  ok:'Жану оттектің қатысуымен жүреді. Оттек таусылса, шам сөнеді.',
+  bad:'Шам жабық қоңыраудың астында неге сөнеді? Ол неден айырылады?'},
+ {q:'4б) Оттектің мөлшері әртүрлі жағдайдағы өсімдіктерде қалай өзгереді?',
+  o:['Жарықта оттек көп, өйткені фотосинтез оны бөледі. Қараңғыда азаяды, өйткені өсімдік оны тыныс алуға жұмсайды.',
+     'Жарықта да, қараңғыда да бірдей.',
+     'Қараңғыда оттек көбейеді, жарықта азаяды.',
+     'Екі жағдайда да оттек толық таусылады.'],
+  ok:'Сондықтан жарықтағы қоңырау астында шам ұзақ жанады, қараңғыдағыда тез сөнеді.',
+  bad:'Шамның қай қоңырауда ұзақ жанғанын еске түсіріңдер. Оттек қай жерде көп болған?'}
+];
+function renderQuiz(){
+  $('#quiz').innerHTML=QUIZ.map(function(q,i){
+    var order=shuffle(q.o.map(function(_,j){return j}));
+    return '<fieldset class="q" data-i="'+i+'"><legend>'+q.q+'</legend>'
+     +order.map(function(j){return '<label class="opt"><input type="radio" name="q'+i+'" value="'+j+'"><span>'+q.o[j]+'</span></label>'}).join('')
+     +'<p class="fb" id="fbq'+i+'" aria-live="polite"></p></fieldset>';
+  }).join('');
+}
+function checkQuiz(){
+  var all=true;
+  QUIZ.forEach(function(q,i){
+    var c=$('input[name="q'+i+'"]:checked'),fb=$('#fbq'+i);
+    if(!c){all=false;fb.className='fb bad';fb.textContent='Жауап таңдаңыз.';return;}
+    if(+c.value===0){fb.className='fb ok';fb.textContent='Дұрыс. '+q.ok;}
+    else{all=false;fb.className='fb bad';fb.textContent='Қайта ойланыңыз. '+q.bad;}
+  });
+  var m=$('#q-fb');
+  if(all){m.className='msg ok';m.textContent='Барлық жауап дұрыс.';markDone('quiz');}
+  else{m.className='msg bad';m.textContent='Кейбір жауаптарды түзету керек.';}
+}
+
+/* ---------- conclusion ---------- */
+var CL=[
+ ['Зертханалық жұмыс өсімдіктердің ',['жарықта да, қараңғыда да','тек жарықта','тек қараңғыда'],' тыныс алатынын көрсетті. Тыныс алғанда өсімдік ',['оттекті','көмірқышқыл газын'],' жұтып, ',['көмірқышқыл газын','оттекті'],' бөледі.'],
+ [' Жарықта тыныс алғанда бөлінген CO₂ ',['фотосинтезге жұмсалады','жануға жұмсалады','әк суына түсіп қалады'],', сондықтан әк суы ',['мөлдір күйінде қалады','қатты лайланады'],', ал шам ',['ұзақ жанады','тез сөнеді'],'.'],
+ [' Қараңғыда фотосинтез ',['жүрмейді','жүреді'],', CO₂ ',['жиналады','азаяды'],', оттек ',['азаяды','көбейеді'],', сондықтан әк суы ',['қатты лайланады','мөлдір күйінде қалады'],', ал шам ',['тез сөнеді','ұзақ жанады'],'.']
+];
+function renderCloze(){
+  var html='',id=0;
+  CL.forEach(function(p){
+    p.forEach(function(x){
+      if(typeof x==='string'){html+=x;return;}
+      var opts=shuffle(x);
+      html+='<select class="cz" data-ok="'+x[0]+'" id="cz'+(id++)+'" aria-label="Бос орын"><option value="">…</option>'+opts.map(function(o){return '<option>'+o+'</option>'}).join('')+'</select>';
+    });
+  });
+  $('#cloze').innerHTML=html;
+}
+function checkCloze(){
+  var all=true;
+  $$('.cz').forEach(function(s){
+    if(!s.value){all=false;clearMarks(s);return;}
+    var g=s.value===s.getAttribute('data-ok');mark(s,g);if(!g)all=false;
+  });
+  var m=$('#c-fb'),f=$('#final');
+  if(all){
+    m.className='msg ok';m.textContent='Қорытынды дұрыс жасалды.';markDone('concl');
+    var t='';CL.forEach(function(p){p.forEach(function(x){t+=typeof x==='string'?x:x[0]})});
+    $('#final-text').textContent=t;f.classList.add('show');
+  }else{
+    m.className='msg bad';m.textContent='Бос орындардың бәрін толтырыңдар. Қызыл белгіленгендерін қайта тексеріңдер.';f.classList.remove('show');
+  }
+}
+
+/* ---------- reset ---------- */
+function resetExp(){
+  if(state.testing) return;
+  stopPlay();
+  state.burn={light:null,dark:null};
+  K.forEach(function(k){
+    var sv=$('#sv-'+k);$('.cd',sv).style.opacity=0;$('.fl',sv).style.opacity=0;
+    $('#rd-c-'+k).textContent='сынақ жасалмады';
+    ['#lw-sel-','#ci-sel-','#ci-num-'].forEach(function(p){var e=$(p+k);e.value='';clearMarks(e)});
+  });
+  $('#cmp').classList.remove('show');
+  state.done.setup=false;state.done.obs=false;state.done.candle=false;state.done.table=false;
+  $('#tb-fb').textContent='';
+  setup(0);setDay(0);renderTracker();
+}
+
+/* ---------- init ---------- */
+renderTracker();renderEquip();renderStations();renderQuiz();renderCloze();
+K.forEach(function(k){fillOptions($('#lw-sel-'+k),LW);fillOptions($('#ci-sel-'+k),CI)});
+$('#st1').onclick=function(){setup(1)};
+$('#st2').onclick=function(){setup(2)};
+$('#st3').onclick=function(){setup(3)};
+$('#reset').onclick=resetExp;
+$('#day').oninput=function(){stopPlay();setDay(parseFloat(this.value))};
+$('#play').onclick=togglePlay;
+$('#d5').onclick=function(){stopPlay();setDay(5)};
+$('#d7').onclick=function(){stopPlay();setDay(7)};
+$('#m-co2').onclick=function(){state.mode='co2';$('#m-co2').setAttribute('aria-pressed','true');$('#m-o2').setAttribute('aria-pressed','false');drawChart()};
+$('#m-o2').onclick=function(){state.mode='o2';$('#m-o2').setAttribute('aria-pressed','true');$('#m-co2').setAttribute('aria-pressed','false');drawChart()};
+$('#tb-check').onclick=checkTable;
+$('#tb-copy').onclick=function(){copyText(tableText())};
+$('#q-check').onclick=checkQuiz;
+$('#c-check').onclick=checkCloze;
+setDay(0);setWhere();syncControls();
+})();
+</script>
+
+</body>
+</html>
