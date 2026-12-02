@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Жүйке импульсі — виртуалды сабақ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#12303b;--mut:#51707b;--line:#cbd9df;--myelin:#e9a91c;--sig:#d6336c;--ok:#1f8a5b;--bad:#c0392b;--acc:#0e6f8c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1d24;--card:#15292f;--ink:#e6f1f4;--mut:#93b0ba;--line:#2b4650;--acc:#4cc2e3;--myelin:#f2b632;--sig:#ff6b9a;--ok:#4fd197;--bad:#ff8272}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif}
+header{padding:20px 16px 8px;max-width:820px;margin:auto}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 4px;font-weight:800}
+.sub{color:var(--mut);margin:0;font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:820px;margin:auto}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+nav button[aria-current=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:820px;margin:auto;padding:8px 16px 32px}
+section{display:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+section.on{display:block}
+h2{margin:0 0 4px;font-size:1.25rem}h3{margin:18px 0 6px;font-size:1.02rem}
+.how{color:var(--mut);font-size:.88rem;margin:0 0 12px}
+.row{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;margin-bottom:4px;border:1px solid transparent}
+.row.ok{border-color:var(--ok)}.row.no{border-color:var(--bad)}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;width:100%}
+textarea{min-height:64px;resize:vertical}
+button.b{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;margin-top:6px}
+button.g{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.msg{display:inline-block;margin-left:10px;font-weight:600}
+.goal{border-left:4px solid var(--acc);padding:2px 12px;margin:10px 0}
+.q{background:var(--bg);border-radius:8px;padding:10px 12px;margin:10px 0;font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{border:1px solid var(--line);padding:5px 6px;text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{border-radius:8px;padding:10px 12px;border:1px solid var(--line)}
+.pill.m{border-color:var(--myelin)}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0}
+.ctrl label{font-size:.9rem}input[type=range]{width:160px;padding:0}
+svg{width:100%;height:auto;display:block}
+.node{fill:var(--card);stroke:var(--line);stroke-width:2;transition:fill .15s}.node.hit{fill:var(--sig);stroke:var(--sig)}
+.step{display:flex;justify-content:space-between;margin-top:18px}
+details{margin:8px 0}summary{cursor:pointer;color:var(--acc);font-weight:600}
+@media(max-width:560px){.row,.two{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Жүйке импульсінің туындауы және өткізілуі</h1>
+<p class="sub">9-сынып биология · §23 · Оқу мақсаты 9.1.7.3 · «Координация және реттелу, биофизика»</p>
+</header>
+<nav id="nav" aria-label="Сабақ кезеңдері"></nav>
+<main>
+
+<section data-t="Назар аудару">
+<h2>Ұғымдарды сәйкестендіру</h2>
+<p class="how">Әр ұғымға сәйкес кілт сөздерді таңдап, «Тексеру» түймесін басыңдар.</p>
+<div id="m1"></div>
+</section>
+
+<section data-t="Мақсат">
+<h2>Сабақтың мақсаты</h2>
+<div class="goal"><b>Оқу мақсаты 9.1.7.3</b><br>Жүйке импульсінің туындауы мен өтуін сипаттау.</div>
+<div class="goal"><b>Сабақ мақсаты</b><br>Жүйке импульсінің туындауы мен өтуін сипаттайды және жүйке импульстарының туындауы мен таралу жылдамдығын зерттейді.</div>
+<h3>Өз мақсатың</h3>
+<textarea placeholder="Бүгін мен нені үйренемін? Мақсатты өз сөзіңмен жаз."></textarea>
+</section>
+
+<section data-t="Еске түсіру">
+<h2>Бұрынғы білімді еске түсіру</h2>
+<p class="how">Кілт сөзді мазмұнымен сәйкестендіріңдер.</p>
+<div id="m2"></div>
+</section>
+
+<section data-t="Модельдеу">
+<h2>№ 3 модельдеу: импульстің таралу жылдамдығы</h2>
+<p class="how">Екі аксон бір мезгілде импульс қабылдайды. Диаметрін өзгертіп, нәтижені бақыла. Анимация көрнекі масштабта жасалған, жылдамдықтар шамамен берілген.</p>
+<svg id="sim" viewBox="0 0 700 190" role="img" aria-label="Миелинденген және миелинденбеген аксондағы импульс"></svg>
+<div class="ctrl">
+<label>Аксон диаметрі: <b id="dv">5</b> мкм <input id="dia" type="range" min="1" max="10" value="5"></label>
+<button class="b" id="go">Импульс жіберу</button>
+</div>
+<div id="res" class="sub" aria-live="polite"></div>
+<h3>Тұжырымдаманы талқыла</h3>
+<div class="q">«Бұл — Ранвье «қағып алуына» байланысты импульс. Ол «секіру тәрізді» немесе «сальто тәрізді» таралуымен түсіндіріледі. Яғни жүйке импульсі Ранвье «қағып алуы» бойынша «сальто жасайды».»</div>
+<textarea placeholder="Бұл тұжырымдамамен келісесің бе? Модельдегі бақылауыңа сүйеніп жаз."></textarea>
+</section>
+
+<section data-t="Салыстыру">
+<h2>Миелинденген және миелинденбеген аксон</h2>
+<div class="two">
+<div class="pill m"><b>Миелинденген</b><br>Шванн жасушалары миелин қабықшасын түзеді. Миелин липид пен ақуыздан тұрады. Арасында Ранвье түйіндері бар. Импульс секіру арқылы өтеді, жылдам.</div>
+<div class="pill"><b>Миелинденбеген</b><br>Миелин қабықшасы жоқ. Импульс тегіс өтеді, баяу.</div>
+</div>
+<p>Импульс өткізу жылдамдығына екі фактор әсер етеді: <b>миелин қабықшасының болуы</b> және <b>аксон диаметрі</b>.</p>
+<h3>Нақтылау тапсырмасы</h3>
+<p class="how">Кестені толтыр (2 балл).</p>
+<table id="cmp"><tr><th></th><th>Миелинденген</th><th>Миелинденбеген</th></tr></table>
+<button class="b" id="cc">Тексеру</button><span class="msg" id="cm"></span>
+</section>
+
+<section data-t="Практика">
+<h2>Практикалық тапсырмалар</h2>
+<h3>1-тапсырма. Демонстрация (жұппен)</h3>
+<p>Сыныпта А және В нүктелерін белгілеңіз. Бір оқушы жай жүріп, екіншісі қадам санайды. Содан кейін секіріп жүріп, секіру санын санайды. Орындарымен алмасыңдар.</p>
+<table><tr><th></th><th>Қадам саны</th><th>Секіру саны</th></tr>
+<tr><td>1-оқушы</td><td><input type="number" min="0"></td><td><input type="number" min="0"></td></tr>
+<tr><td>2-оқушы</td><td><input type="number" min="0"></td><td><input type="number" min="0"></td></tr></table>
+<textarea placeholder="Қайсысында қозғалыс саны көп? Қайсысы жылдамырақ? Қорытынды жаз (2 балл)."></textarea>
+<h3>2-тапсырма. Әрекет потенциалының диаграммасы</h3>
+<svg viewBox="0 0 700 220" role="img" aria-label="Әрекет потенциалының графигі">
+<g stroke="var(--line)"><line x1="50" y1="20" x2="50" y2="200"/><line x1="50" y1="150" x2="680" y2="150" stroke-dasharray="4"/></g>
+<polyline fill="none" stroke="var(--sig)" stroke-width="3" points="50,150 150,150 190,140 230,40 260,30 300,70 350,165 400,185 470,160 520,150 680,150"/>
+<g fill="var(--ink)" font-size="13"><text x="8" y="154">−70 мВ</text><text x="270" y="28">шың</text><text x="190" y="128">қозу басталады</text><text x="310" y="95">қалпына келу</text><text x="400" y="205">сәл төмен түсу</text><text x="60" y="140">тыныштық</text></g>
+</svg>
+<textarea placeholder="Әрекет потенциалы пайда болғанда мембрана зарядында не өзгереді? Миелинденбеген аксонда импульс неге баяу өтеді? (4 балл)"></textarea>
+<h3>3-тапсырма. Ашық сұрақтар</h3>
+<div id="oq"></div>
+</section>
+
+<section data-t="Қорытынды">
+<h2>Кері байланыс және бағалау</h2>
+<h3>Кері байланыс</h3>
+<textarea placeholder="1, 2 — Бүгін сабақта зерттедім…"></textarea>
+<textarea placeholder="3 — Бүгінгі сабақта маған түсіну қиынға соқты…" style="margin-top:6px"></textarea>
+<textarea placeholder="4 — Менің жеңісім…" style="margin-top:6px"></textarea>
+<h3>«Борт журналы» (ЕБҚ, 7 балл)</h3>
+<div class="two">
+<textarea placeholder="Берілген тақырып бойынша маған не белгілі? Мен не білемін?"></textarea>
+<textarea placeholder="Мәтіннен қандай жаңалық туралы білдім?"></textarea>
+</div>
+<h3>Шығармашылық жұмыс</h3>
+<div class="goal">Тірек сызба жаса: <b>§24. Тірі ағзалардағы электр үдерістері.</b></div>
+</section>
+
+<div class="step"><button class="b g" id="pv">Артқа</button><button class="b" id="nx">Алға</button></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const secs=$$('section');let cur=0;
+const nav=$('#nav');
+secs.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+s.dataset.t;b.onclick=()=>show(i);nav.append(b)});
+function show(i){cur=Math.max(0,Math.min(secs.length-1,i));
+secs.forEach((s,j)=>s.classList.toggle('on',j==cur));
+[...nav.children].forEach((b,j)=>b.setAttribute('aria-current',j==cur));
+nav.children[cur].scrollIntoView({inline:'center',block:'nearest'});
+$('#pv').style.visibility=cur?'visible':'hidden';$('#nx').style.visibility=cur<secs.length-1?'visible':'hidden';
+scrollTo(0,0)}
+$('#pv').onclick=()=>show(cur-1);$('#nx').onclick=()=>show(cur+1);
+
+function match(id,pairs){
+const box=$(id),ans=pairs.map(p=>p[1]).sort(()=>Math.random()-.5);
+pairs.forEach(p=>{const r=document.createElement('div');r.className='row';
+r.innerHTML='<b>'+p[0]+'</b><select><option value="">Таңда…</option>'+ans.map(a=>'<option>'+a+'</option>').join('')+'</select>';box.append(r)});
+const b=document.createElement('button'),m=document.createElement('span');b.className='b';b.textContent='Тексеру';m.className='msg';
+b.onclick=()=>{let n=0;[...box.querySelectorAll('.row')].forEach((r,i)=>{const ok=r.querySelector('select').value==pairs[i][1];n+=ok;r.className='row '+(ok?'ok':'no')});
+m.textContent=n+' / '+pairs.length+(n==pairs.length?' — Жарайсың!':' — Қайта көр, қызыл жолдарды түзет')};
+box.append(b,m)}
+match('#m1',[["Мембрана потенциалы","Ион, заряд айырмашылығы"],["Тыныштық потенциалы","−70 мВ, Na⁺/K⁺ сорғылары"],["Әрекет потенциалы","Натрий және калий каналдарының ашылуы, зарядтың өзгеруі"]]);
+match('#m2',[["Жүйке импульсі","Нейрон бетіндегі потенциалдар айырмашылығының бір сәтке өзгеруі"],["Мембрана потенциалы","Кез келген жасушаға тән"],["Тыныштық потенциалы","Қозған жасушалар мембранасының потенциалы"],["Шванн жасушалары","Аксонға оралған"],["Миелинденген қабықша","«Жұмсақ» деген мағына"],["Миелинденбеген қабықша","«Жұмсағы жоқ» деген мағына"]]);
+
+const rows=[["Миелин қабықшасы","бар","жоқ"],["Шванн жасушалары","бар","жоқ"],["Ранвье түйіндері","бар","жоқ"],["Импульс өткізу әдісі","секіру арқылы","тегіс"],["Импульс өткізу жылдамдығы","жоғары","төмен"]];
+const opt=['<option value="">—</option>','бар','жоқ','секіру арқылы','тегіс','жоғары','төмен'].map(o=>o.startsWith('<')?o:'<option>'+o+'</option>').join('');
+rows.forEach(r=>{const t=document.createElement('tr');t.innerHTML='<td>'+r[0]+'</td><td><select>'+opt+'</select></td><td><select>'+opt+'</select></td>';$('#cmp').append(t)});
+$('#cc').onclick=()=>{let n=0;$$('#cmp tr').slice(1).forEach((tr,i)=>{[...tr.querySelectorAll('select')].forEach((s,j)=>{const ok=s.value==rows[i][j+1];n+=ok;s.style.borderColor=ok?'var(--ok)':'var(--bad)'})});
+$('#cm').textContent=n+' / 10'};
+
+['Жүйке импульсіне анықтама беріңіз.','Нейронның тыныштық потенциалы қандай және ол қалай сақталады?','Әрекет потенциалының қалай және неліктен пайда болатынын түсіндіріңіз.','Сигналдың химиялық синапста пресинапстық жасушадан постсинапстық жасушаға қалай берілетінін көрсетіңіз.','Әрекет потенциалын не тудырады?','Әрекет потенциалын іске қосу үшін мембранамен не болады?'].forEach(q=>{const d=document.createElement('div');d.innerHTML='<p style="margin:10px 0 4px"><b>'+q+'</b></p><textarea></textarea>';$('#oq').append(d)});
+
+const svg=$('#sim'),NS='http://www.w3.org/2000/svg',X0=40,X1=660,N=6,seg=(X1-X0)/N;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).append(e);return e}
+function txt(x,y,s){const e=el('text',{x,y,fill:'var(--ink)','font-size':13});e.textContent=s}
+txt(X0,22,'Миелинденген аксон');txt(X0,122,'Миелинденбеген аксон');
+let sheaths=[],nodes=[],trail,dotA,dotB;
+function build(){const w=+$('#dia').value*1.6+6;
+svg.querySelectorAll('.d').forEach(e=>e.remove());
+el('line',{x1:X0,y1:60,x2:X1,y2:60,stroke:'var(--mut)','stroke-width':3,class:'d'});
+nodes=[];for(let i=0;i<N;i++){el('rect',{x:X0+i*seg+10,y:60-w/2,width:seg-20,height:w,rx:w/2,fill:'var(--myelin)',class:'d'})}
+for(let i=0;i<=N;i++)nodes.push(el('circle',{cx:X0+i*seg,cy:60,r:6,class:'node d'}));
+el('line',{x1:X0,y1:160,x2:X1,y2:160,stroke:'var(--mut)','stroke-width':w/2+2,'stroke-linecap':'round',class:'d'});
+trail=el('line',{x1:X0,y1:160,x2:X0,y2:160,stroke:'var(--sig)','stroke-width':w/2+2,'stroke-linecap':'round',class:'d'});
+dotA=el('circle',{cx:X0,cy:60,r:8,fill:'var(--sig)',opacity:0,class:'d'});
+dotB=el('circle',{cx:X0,cy:160,r:8,fill:'var(--sig)',opacity:0,class:'d'})}
+build();
+$('#dia').oninput=e=>{$('#dv').textContent=e.target.value;build();$('#res').textContent=''};
+let raf;
+$('#go').onclick=()=>{cancelAnimationFrame(raf);build();const d=+$('#dia').value,vm=6*d,vu=Math.sqrt(d),
+ px=v=>60*Math.pow(v,.6),sm=px(vm),su=px(vu),t0=performance.now();let doneA=0,doneB=0;
+ dotA.setAttribute('opacity',1);dotB.setAttribute('opacity',1);
+ (function f(now){const t=(now-t0)/1000,L=X1-X0;
+  const i=Math.min(N,Math.floor(t*sm/seg));dotA.setAttribute('cx',X0+i*seg);nodes.forEach((n,k)=>n.classList.toggle('hit',k<=i));
+  const xb=Math.min(X1,X0+t*su);dotB.setAttribute('cx',xb);trail.setAttribute('x2',xb);
+  if(i==N&&!doneA){doneA=t}if(xb>=X1&&!doneB){doneB=t}
+  $('#res').textContent='Миелинденген ≈ '+vm.toFixed(0)+' м/с'+(doneA?' (жетті: '+doneA.toFixed(1)+' с)':'')+'  ·  Миелинденбеген ≈ '+vu.toFixed(1)+' м/с'+(doneB?' (жетті: '+doneB.toFixed(1)+' с)':'');
+  if(!(doneA&&doneB))raf=requestAnimationFrame(f)})(t0)};
+show(0);
+</script>
+</body>
+</html>
