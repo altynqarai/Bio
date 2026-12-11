@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<title>Виртуалды зертхана: жану реакциялары</title>
+<meta name="claude:search" content="7-сынып химиясына арналған виртуалды зертхана. Балауыздың жануы (6-зертханалық жұмыс) және күкірт, фосфор, темірдің ауада және оттекте жануын салыстыру (2-практикалық жұмыс). Оқушы батырмаларды басып, жалынды, буды, әк суының лайлануын, индикатордың түсін өзгертуін бақылайды. Химия тәжірибесінің симуляторы.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf5;--ink:#1b2440;--mut:#55607d;--acc:#2a3f9d;--card:#f7f9fd;--line:#c5cde0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a2b;--ink:#e3e8f5;--mut:#9aa4c0;--acc:#8ea2ff;--card:#1c2438;--line:#33405f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141a2b;--ink:#e3e8f5;--mut:#9aa4c0;--acc:#8ea2ff;--card:#1c2438;--line:#33405f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:18px}
+h1{font:700 1.7rem/1.2 "PT Serif",Georgia,serif;margin:.3em 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+canvas{width:100%;max-width:100%;border-radius:8px;display:block;background:#2b3348}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#log{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:4px;min-height:80px}
+#log b{color:var(--acc)}.eq{font-family:"PT Serif",Georgia,serif;font-size:1.05rem}
+small{color:var(--mut)}
+</style></head><body><main>
+<h1>Виртуалды зертхана: жану</h1>
+<div class="tabs"><button id="t1" class="on">6-зертханалық жұмыс: балауыздың жануы</button><button id="t2">2-практикалық жұмыс: S, P, Fe жануы</button></div>
+<canvas id="cv" width="720" height="420"></canvas>
+<div class="ctl" id="ctl"></div>
+<div id="log"></div>
+<p><small>Тәжірибе тартпа шкафта, мұғалімнің қатысуымен жасалады. Симуляция нақты жұмыстың орнын баспайды.</small></p>
+</main>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=720,H=420;
+let S={},parts=[],T=0;
+const $=id=>document.getElementById(id),log=h=>$('log').innerHTML=h;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const drops=[...Array(70)].map(()=>[rnd(-42,42),rnd(-50,45),rnd(1.5,3.5)]);
+function flame(x,y,s,c1,c2,a=1){const f=1+Math.sin(T*.4)*.06+Math.random()*.05;g.save();g.globalAlpha=a;g.translate(x,y);g.scale(s,s*f);
+ const gr=g.createRadialGradient(0,-8,1,0,-10,26);gr.addColorStop(0,'#fff');gr.addColorStop(.35,c1);gr.addColorStop(1,c2);
+ g.fillStyle=gr;g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(14,-18,13,0,0,4);g.bezierCurveTo(-13,0,-14,-18,0,-38);g.fill();g.restore()}
+function glow(x,y,r,c){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+function emit(x,y,n,o){for(let i=0;i<n;i++)parts.push({x,y,vx:rnd(-o.sx,o.sx),vy:rnd(o.vy0,o.vy1),l:o.life,ml:o.life,c:o.c,r:o.r,gr:o.g||0})}
+function stepParts(){parts=parts.filter(p=>p.l-->0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.gr;g.globalAlpha=p.l/p.ml;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r*(p.gr?1:2-p.l/p.ml),0,7);g.fill()}g.globalAlpha=1}
+function bench(){g.fillStyle='#2b3348';g.fillRect(0,0,W,H);g.fillStyle='#4a3a2c';g.fillRect(0,370,W,50);g.fillStyle='#5b4836';g.fillRect(0,366,W,6)}
+function stand(x){g.fillStyle='#222';g.fillRect(x-60,356,180,12);g.fillStyle='#9aa';g.fillRect(x,90,7,268)}
+function lamp(x,on){g.fillStyle='rgba(200,230,255,.35)';g.strokeStyle='#cde';g.beginPath();g.ellipse(x,345,30,22,0,0,7);g.fill();g.stroke();g.fillStyle='rgba(120,170,255,.4)';g.fillRect(x-24,345,48,12);g.fillStyle='#999';g.fillRect(x-6,315,12,12);if(on)flame(x,314,.9,'#9ad0ff','rgba(80,120,255,.1)')}
+// ===== 6-жұмыс =====
+function draw1(){bench();stand(120);
+ g.fillStyle='rgba(220,225,230,.9)';g.fillRect(300,300,40,66);g.fillStyle='rgba(200,230,255,.25)';g.strokeStyle='#cde';g.strokeRect(290,292,60,74);g.fillRect(290,292,60,74);
+ g.strokeStyle='#333';g.beginPath();g.moveTo(320,300);g.lineTo(320,290);g.stroke();
+ flame(320,292,S.glass?.85:1,'#ffd56b','rgba(255,120,0,.15)');glow(320,270,40,'rgba(255,200,80,.25)');
+ if(S.glass){S.p=Math.min(1,S.p+.0025);const cx=320,cy=180;
+  g.fillStyle='#ccd';g.fillRect(127,170,150,8);g.fillStyle='#111';g.fillRect(270,166,100,14);
+  g.fillStyle='rgba(200,230,255,.18)';g.strokeStyle='#dfe9f5';g.lineWidth=2;g.beginPath();g.moveTo(cx-50,240);g.lineTo(cx-50,120);g.quadraticCurveTo(cx-50,110,cx-40,110);g.lineTo(cx+40,110);g.quadraticCurveTo(cx+50,110,cx+50,120);g.lineTo(cx+50,240);g.fill();g.stroke();g.lineWidth=1;
+  if(S.glass=='dry'){const n=Math.floor(S.p*drops.length);g.fillStyle='rgba(235,245,255,.8)';for(let i=0;i<n;i++){const d=drops[i];g.beginPath();g.arc(cx+d[0],cy+d[1],d[2],0,7);g.fill()}
+   g.fillStyle=`rgba(230,240,255,${S.p*.35})`;g.fillRect(cx-48,112,96,126)}
+  else{g.fillStyle=`rgba(245,245,240,${S.p*.75})`;g.fillRect(cx-48,112,96,126)}
+  if(S.p>=1&&!S.done){S.done=1;log(S.glass=='dry'?'<b>Бақылау:</b> құрғақ стақанның қабырғасы буланып, су тамшылары пайда болды. Демек, балауыз жанғанда <b>су</b> түзіледі.<p class="eq">Балауыз + оттек → көмірқышқыл газ + су</p>':'<b>Бақылау:</b> әк суымен шайылған қабырға ақ түске боялып, лайланды. Бұл ерімейтін кальций карбонаты. Демек, балауыз жанғанда <b>көмірқышқыл газы</b> түзіледі.<p class="eq">CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O</p><b>Қорытынды:</b> балауыз құрамында көміртек пен сутек бар; жанғанда CO₂ және H₂O түзіледі.')}}
+ if(T%3==0)emit(320,250-(S.glass?0:-10),1,{sx:.3,vy0:-1.2,vy1:-.6,life:60,c:'rgba(180,180,190,.25)',r:3})}
+function ui1(){$('ctl').innerHTML='<button id="b1">Құрғақ стақанды орнату</button><button id="b2">Әк суымен шайылған стақанды орнату</button><button id="b0">Стақанды алу</button>';
+ $('b1').onclick=()=>{S={glass:'dry',p:0};log('Құрғақ стақан аузын төмен қаратып бекітілді. Бақылаңыз…')};
+ $('b2').onclick=()=>{S={glass:'lime',p:0};log('Әк суымен (Ca(OH)₂ ерітіндісі) шайылған стақан орнатылды. Бақылаңыз…')};
+ $('b0').onclick=()=>{S={};log('Балауыз шам жанып тұр. Стақанды таңдаңыз.')};S={};log('Балауыз шам жанып тұр. Стақанды таңдаңыз.')}
+// ===== 2-жұмыс =====
+const SUB={S:{n:'Күкірт',air:['#8f9cff','rgba(60,70,255,.1)',.55,'Ауада күкірт әлсіз, <b>көкшіл</b> жалынмен жанады. Өткір иісті газ (SO₂) бөлінеді.'],o2:['#a07bff','rgba(90,50,255,.15)',1.1,'Оттекте күкірт <b>жарқыраған көк-күлгін</b> жалынмен әлдеқайда қарқынды жанады.'],eq:'S + O₂ → SO₂ <br>күкірт + оттек → күкірт(IV) оксиді',w:'Лакмус <b>қызарды</b> — қышқыл түзілді.<p class="eq">SO₂ + H₂O ⇄ H₂SO₃ (күкіртті қышқыл)</p>',liq:'#d9364a'},
+ P:{n:'Фосфор',air:['#fff2a8','rgba(255,200,40,.15)',.75,'Ауада фосфор <b>сары-ақ</b> жалынмен жанып, ақ түтін (P₂O₅) бөледі.'],o2:['#ffffff','rgba(255,250,200,.3)',1.35,'Оттекте фосфор <b>көз қарықтырарлық ақ</b> жалынмен жанады, колба қою ақ түтінге толады.'],eq:'4P + 5O₂ → 2P₂O₅ <br>фосфор + оттек → фосфор(V) оксиді',w:'Ақ түтін суда ериді, лакмус <b>қызарды</b> — қышқыл түзілді.<p class="eq">P₂O₅ + 3H₂O → 2H₃PO₄ (фосфор қышқылы)</p>',liq:'#e0303a'},
+ Fe:{n:'Темір',air:0,eq:'3Fe + 2O₂ → Fe₃O₄ <br>темір + оттек → темір қағы (Fe₃O₄)'}};
+function draw2(){bench();
+ if(S.ph=='o2'){stand(560);const k=S.heat?Math.min(1,S.o2+.003):S.o2;S.o2=k;
+  g.save();g.translate(520,210);g.rotate(.25);g.fillStyle='rgba(210,230,255,.3)';g.strokeStyle='#dfe9f5';g.beginPath();g.roundRect(-110,-16,140,32,16);g.fill();g.stroke();g.fillStyle='#5b1a6e';g.fillRect(-10,0,35,13);g.fillStyle='#eee';g.fillRect(-60,-12,14,24);g.fillStyle='#333';g.fillRect(-118,-14,16,28);g.restore();
+  g.fillStyle='#ccd';g.fillRect(523,205,40,6);
+  g.strokeStyle='#cfe';g.lineWidth=4;g.beginPath();g.moveTo(410,185);g.lineTo(250,120);g.lineTo(250,335);g.stroke();g.lineWidth=1;
+  lamp(530,S.heat);
+  g.fillStyle=`rgba(150,200,255,${.12+k*.25})`;g.strokeStyle='#dfe9f5';g.beginPath();g.moveTo(210,240);g.lineTo(290,240);g.lineTo(295,365);g.lineTo(205,365);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#fff';g.font='14px PT Sans';g.fillText('O₂: '+Math.round(k*100)+'%',220,230);
+  if(S.heat&&k<1&&T%4==0)emit(250+rnd(-30,30),360,1,{sx:.2,vy0:-1,vy1:-.5,life:80,c:'rgba(200,220,255,.5)',r:2});
+  if(S.test){g.strokeStyle='#c8a060';g.lineWidth=4;g.beginPath();g.moveTo(250,200);g.lineTo(150,80);g.stroke();g.lineWidth=1;flame(250,215,.7,'#ffe58a','rgba(255,140,0,.2)');glow(250,205,50,'rgba(255,220,120,.4)')}
+  if(k>=1&&!S.full){S.full=1;$('b5').disabled=false;log('Колба оттекке толды (бос шырпымен тексеруге болады).<p class="eq">2KMnO₄ → K₂MnO₄ + MnO₂ + O₂↑ (қыздырғанда)</p>')}}
+ else{const d=SUB[S.sub];const fx=360,fy=S.st>=2?270:170;
+  if(S.sub=='Fe'){g.fillStyle='rgba(200,230,255,.2)';g.strokeStyle='#dfe9f5';g.beginPath();g.rect(300,200,120,165);g.fill();g.stroke();g.fillStyle='#d8c08a';g.fillRect(301,345,118,20)}
+  else{g.fillStyle='rgba(200,230,255,.2)';g.strokeStyle='#dfe9f5';g.beginPath();g.moveTo(345,190);g.lineTo(375,190);g.lineTo(375,240);g.lineTo(420,365);g.lineTo(300,365);g.lineTo(345,240);g.closePath();g.fill();g.stroke();g.fillStyle='#d8c08a';g.fillRect(304,350,112,15)}
+  if(S.st>=2){g.fillStyle='#ddd';g.fillRect(330,186,60,6)}
+  if(S.st==3&&S.sub!='Fe'){S.lq=Math.min(1,(S.lq||0)+.01);const lc=S.lq<.4?'#7a4fb0':d.liq;g.fillStyle=lc;g.globalAlpha=.75;g.fillRect(304,325,112,25);g.globalAlpha=1}
+  g.strokeStyle='#bbb';g.lineWidth=3;g.beginPath();g.moveTo(fx,186);g.lineTo(fx,fy);g.moveTo(fx,S.st>=2?192:fy-200);g.lineTo(fx,fy);g.stroke();g.lineWidth=1;
+  if(S.sub=='Fe'){g.strokeStyle=S.st>=1?'#ff7a30':'#888';g.lineWidth=2;g.beginPath();for(let i=0;i<8;i++)g.arc(fx,fy+8+i*6,6,0,Math.PI);g.stroke();g.lineWidth=1;
+   if(S.st==1){flame(fx,fy+60,.45,'#ffd56b','rgba(255,120,0,.2)');glow(fx,fy+55,30,'rgba(255,120,40,.4)')}
+   if(S.st>=2&&S.t2++<500){glow(fx,fy+50,80,'rgba(255,230,180,.5)');emit(fx,fy+60,4,{sx:3,vy0:-3,vy1:1,life:28,c:['#fff','#ffd27a','#ff9a3a'][T%3],r:1.6,g:.15});if(T%20==0)emit(fx,fy+60,1,{sx:.3,vy0:1,vy1:2,life:40,c:'#ff6a20',r:3,g:.1})}}
+  else{g.fillStyle='#777';g.beginPath();g.arc(fx,fy,10,0,Math.PI);g.fill();
+   if(S.st==0)lamp(fx,1);
+   if(S.st>=1&&S.st<3){const f=S.st==1?d.air:d.o2;if(S.st==1)lamp(fx,1);flame(fx,fy-2,f[2],f[0],f[1]);glow(fx,fy-14,60*f[2],f[1].replace(/[\d.]+\)$/,'.45)'));
+    if(T%(S.sub=='P'?2:6)==0)emit(fx,fy-25,S.sub=='P'&&S.st==2?3:1,{sx:.8,vy0:-1.2,vy1:-.3,life:S.st==2?40:90,c:S.sub=='P'?'rgba(245,245,245,.6)':'rgba(200,200,210,.25)',r:4})}}}
+}
+function ui2(){S={ph:'o2',o2:0};$('ctl').innerHTML='<button id="b4">1. KMnO₄ қыздыру</button><button id="b5" disabled>2. Бықсыған шырпымен тексеру</button><span style="flex-basis:100%"></span><button id="sS">Күкірт</button><button id="sP">Фосфор</button><button id="sFe">Темір</button><span style="flex-basis:100%"></span><button id="a1" disabled>Ауада жағу</button><button id="a2" disabled>Оттегі бар ыдысқа енгізу</button><button id="a3" disabled>Су құйып, лакмус тамызу</button>';
+ log('Сынауықта калий перманганатының (KMnO₄) күлгін кристалдары. Алдымен оттек алайық.');
+ $('b4').onclick=()=>{if(S.ph=='o2'){S.heat=1;log('Сынауық қыздырылуда. Түтік арқылы оттек колбаға жиналуда (ауаны ығыстыру әдісі)…')}};
+ $('b5').onclick=()=>{S.test=1;S.heat=0;S.ready=1;log('Бықсыған шырпы <b>жалындап жанды</b> — колбада оттек бар! Енді затты таңдаңыз.<p class="eq">2KMnO₄ → K₂MnO₄ + MnO₂ + O₂↑</p>');['sS','sP','sFe'].forEach(i=>$(i).disabled=false)};
+ ['sS','sP','sFe'].forEach(i=>{$(i).disabled=true;$(i).onclick=()=>{S={ph:'b',sub:i.slice(1),st:0,t2:0,ready:1};parts=[];document.querySelectorAll('[id^=s]').forEach(b=>b.classList.toggle('on',b.id==i));
+  $('a1').disabled=false;$('a2').disabled=$('a3').disabled=true;$('a1').textContent=S.sub=='Fe'?'Шырпыны тұтату':'Ауада жағу';$('a3').textContent=S.sub=='Fe'?'Нәтижені қарау':'Су құйып, лакмус тамызу';
+  log(S.sub=='Fe'?'Тазартылған темір сым спираль, ұшында шырпы. Ыдыс түбінде құрғақ құм, ішінде оттек.':SUB[S.sub].n+' жанғыш қасықта. Спиртшамда қыздырыңыз.')}});
+ $('a1').onclick=()=>{S.st=1;$('a2').disabled=false;$('a1').disabled=true;log(S.sub=='Fe'?'Шырпы жанып тұр, бірақ ауада темір <b>жанбайды</b> — тек қызарады.':SUB[S.sub].air[3])};
+ $('a2').onclick=()=>{S.st=2;$('a2').disabled=true;$('a3').disabled=false;const d=SUB[S.sub];log((S.sub=='Fe'?'Оттекте темір <b>жарқырап, ұшқын шашып</b> жанады! Ыдыс түбіне балқыған тамшылар (темір қағы) түседі. Құм ыдысты жарылудан сақтайды.':d.o2[3])+'<p class="eq">'+d.eq+'</p>')};
+ $('a3').onclick=()=>{S.st=3;$('a3').disabled=true;const d=SUB[S.sub];log(S.sub=='Fe'?'Құмның үстінде қара-қоңыр <b>темір қағы</b> (Fe₃O₄) түйіршіктері қалды.<p class="eq">'+d.eq+'</p><b>Қорытынды:</b> оттекте заттар ауадағыдан әлдеқайда қарқынды жанады, себебі ауада оттек ~21% қана.':d.w+'<b>Қорытынды:</b> оттекте жану ауадағыдан қарқынды; бейметалл оксидтері суда ерігенде қышқыл түзеді.')}}
+let mode=1;function tab(m){mode=m;parts=[];$('t1').classList.toggle('on',m==1);$('t2').classList.toggle('on',m==2);m==1?ui1():ui2()}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+function loop(){T++;mode==1?draw1():draw2();stepParts();requestAnimationFrame(loop)}tab(1);loop();
+</script></body></html>
