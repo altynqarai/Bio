@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="kk"><head><meta charset="utf-8">
+<title>Виртуалды зертхана: сутек пен оттек</title>
+<meta name="claude:search" content="8-сынып химиясына арналған виртуалды зертхана. Мырыш пен тұз қышқылынан сутек алу, суды ығыстыру әдісімен жинау, «пах» дыбысымен анықтау және сабын көпіршіктерімен тексеру. Сутек пероксидінен марганец(IV) оксиді катализаторымен оттек алу және бықсыған шырпымен анықтау. Химия тәжірибесінің симуляторы.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&family=PT+Serif:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9edf5;--ink:#1b2440;--mut:#55607d;--acc:#1f6f8b;--card:#f7f9fd;--line:#c5cde0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a26;--ink:#e3e8f5;--mut:#9aa4c0;--acc:#6cc3e0;--card:#1b2433;--line:#33405f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a26;--ink:#e3e8f5;--mut:#9aa4c0;--acc:#6cc3e0;--card:#1b2433;--line:#33405f;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "PT Sans",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:18px}
+h1{font:700 1.7rem/1.2 "PT Serif",Georgia,serif;margin:.3em 0}
+.tabs,.ctl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 12px;border-radius:6px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc)}button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+canvas{width:100%;max-width:100%;border-radius:8px;display:block;background:#2b3348}
+#log{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:4px;min-height:80px}
+#log b{color:var(--acc)}.eq{font-family:"PT Serif",Georgia,serif;font-size:1.05rem}small{color:var(--mut)}
+</style></head><body><main>
+<h1>Виртуалды зертхана: сутек пен оттек</h1>
+<div class="tabs"><button id="t1" class="on">2-практикалық жұмыс: сутек</button><button id="t2">3-практикалық жұмыс: оттек</button></div>
+<canvas id="cv" width="720" height="420"></canvas>
+<div class="ctl" id="ctl"></div>
+<div id="log"></div>
+<p><small>Қорғау көзілдірігін киіңіз. Сутекпен жұмыс кезінде ашық жалын көздері болмауы тиіс. Симуляция нақты жұмыстың орнын баспайды.</small></p>
+</main>
+<script>
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=720,H=420;
+let S={},P=[],T=0,mode=1;
+const $=i=>document.getElementById(i),log=h=>$('log').innerHTML=h,rnd=(a,b)=>a+Math.random()*(b-a);
+function flame(x,y,s,c1,c2){const f=1+Math.random()*.08;g.save();g.translate(x,y);g.scale(s,s*f);const r=g.createRadialGradient(0,-8,1,0,-10,26);r.addColorStop(0,'#fff');r.addColorStop(.35,c1);r.addColorStop(1,c2);g.fillStyle=r;g.beginPath();g.moveTo(0,-38);g.bezierCurveTo(14,-18,13,0,0,4);g.bezierCurveTo(-13,0,-14,-18,0,-38);g.fill();g.restore()}
+function glow(x,y,r,c){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)}
+function emit(x,y,n,o){for(let i=0;i<n;i++)P.push({x:x+rnd(-(o.dx||0),o.dx||0),y,vx:rnd(-o.sx,o.sx),vy:rnd(o.v0,o.v1),l:o.life,ml:o.life,c:o.c,r:o.r,s:o.soap,ymin:o.ymin??-99})}
+function parts(){P=P.filter(p=>p.l-->0&&p.y>p.ymin);for(const p of P){p.x+=p.vx;p.y+=p.vy;
+ if(p.s){p.vx+=Math.sin(T*.05+p.r)*.02;g.globalAlpha=1;const q=g.createRadialGradient(p.x-p.r*.3,p.y-p.r*.3,1,p.x,p.y,p.r);q.addColorStop(0,'rgba(255,255,255,.7)');q.addColorStop(.7,'rgba(160,220,255,.15)');q.addColorStop(1,'rgba(255,180,255,.6)');g.fillStyle=q;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()}
+ else{g.globalAlpha=Math.min(1,p.l/p.ml*2);g.strokeStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.stroke()}}g.globalAlpha=1}
+function bench(){g.fillStyle='#2b3348';g.fillRect(0,0,W,H);g.fillStyle='#4a3a2c';g.fillRect(0,370,W,50)}
+function lamp(x){g.fillStyle='rgba(200,230,255,.35)';g.strokeStyle='#cde';g.beginPath();g.ellipse(x,350,30,20,0,0,7);g.fill();g.stroke();g.fillStyle='#999';g.fillRect(x-6,322,12,12);flame(x,322,.9,'#9ad0ff','rgba(80,120,255,.1)')}
+function glass(){g.fillStyle='rgba(200,230,255,.18)';g.strokeStyle='#dfe9f5';g.lineWidth=2}
+// ===== Сутек =====
+function draw1(){bench();
+ g.fillStyle='#222';g.fillRect(60,356,170,12);g.fillStyle='#9aa';g.fillRect(80,110,7,248);g.fillStyle='#ccd';g.fillRect(84,205,70,6);
+ // сынауық
+ glass();g.beginPath();g.moveTo(130,150);g.lineTo(130,330);g.arc(150,330,20,Math.PI,0,true);g.lineTo(170,150);g.fill();g.stroke();
+ if(S.acid){g.fillStyle='rgba(170,215,255,.45)';g.fillRect(132,290,36,40);g.beginPath();g.arc(150,330,18,0,Math.PI);g.fill()}
+ if(S.zn){g.fillStyle='#8d949c';[[140,338],[155,342],[147,330],[160,332]].forEach(([a,b])=>{g.beginPath();g.arc(a,b,6,0,7);g.fill()})}
+ g.fillStyle='#222';g.fillRect(126,140,48,14);glass();g.beginPath();g.moveTo(140,80);g.lineTo(160,80);g.lineTo(152,140);g.lineTo(148,140);g.closePath();g.fill();g.stroke();
+ g.lineWidth=4;g.strokeStyle='#cfe';g.beginPath();g.moveTo(170,165);g.lineTo(205,165);g.lineTo(420,330);g.lineTo(505,330);g.lineTo(505,300);g.stroke();
+ // кристалдандырғыш
+ g.lineWidth=2;g.fillStyle='rgba(110,170,230,.4)';g.fillRect(380,300,260,66);g.strokeStyle='#dfe9f5';g.strokeRect(380,280,260,86);
+ // цилиндр (төңкерілген)
+ const h=S.h||0;glass();g.strokeRect(470,120,70,200);g.fillStyle='rgba(110,170,230,.4)';g.fillRect(471,121+h*170,68,199-h*170);g.lineWidth=1;
+ g.fillStyle='#fff';g.font='15px PT Sans';g.fillText('H₂',490,110);
+ if(S.acid&&S.zn&&!S.stop){if(T%3==0)emit(150,338,1,{dx:12,sx:.3,v0:-1.5,v1:-.8,life:40,c:'rgba(255,255,255,.8)',r:2,ymin:292});
+  if(!S.pulled){S.h=Math.min(1,h+.003);if(T%5==0)emit(505,300,1,{dx:3,sx:.2,v0:-2,v1:-1.5,life:120,c:'rgba(255,255,255,.8)',r:3,ymin:125+h*170})}
+  if(S.h>=1&&!S.full){S.full=1;$('c3').disabled=false;log('Цилиндр сутекке толды: су сутекпен ығыстырылды. Сутек суда нашар ериді, сондықтан осы әдіспен жинауға болады.<p class="eq">Zn + 2HCl → ZnCl₂ + H₂↑</p>')}}
+ if(S.pop){lamp(620);const k=S.pop++;if(k<25){glow(620,270,90-k*2,'rgba(255,230,160,.8)');g.fillStyle='#fff';g.font='bold 34px PT Sans';g.fillText('пах!',560,200)}
+  g.save();g.translate(620,240);g.rotate(-.5);glass();g.beginPath();g.moveTo(-15,-90);g.lineTo(-15,20);g.lineTo(15,20);g.lineTo(15,-90);g.fill();g.stroke();g.restore();g.lineWidth=1}
+ if(S.soap){g.fillStyle='rgba(240,240,250,.35)';g.fillRect(560,330,90,36);if(T%14==0)emit(605,330,1,{dx:20,sx:.6,v0:-1.6,v1:-1,life:400,soap:1,r:rnd(8,16)})}}
+function ui1(){S={};$('ctl').innerHTML='<button id="c1">1. Мырыш салу</button><button id="c2" disabled>2. Тұз қышқылын құю</button><button id="c3" disabled>3. Спиртшамға жақындату</button><button id="c4" disabled>4. Сабын ерітіндісі арқылы өткізу</button>';
+ log('Аспап жиналған: түтікті сынауық, құйғы, газ жүретін түтік, сумен толтырылған цилиндр.');
+ $('c1').onclick=()=>{S.zn=1;$('c1').disabled=true;$('c2').disabled=false;log('Сынауыққа мырыш түйіршіктері салынды, құйғысы бар тығынмен жабылды.')};
+ $('c2').onclick=()=>{S.acid=1;$('c2').disabled=true;log('Тұз қышқылы құйылды. Мырыштың бетінде <b>газ көпіршіктері</b> белсенді бөлінуде. Газ цилиндрдегі суды ығыстырып жатыр…')};
+ $('c3').onclick=()=>{S.pulled=1;S.pop=1;$('c3').disabled=true;$('c4').disabled=false;log('Сутегі бар сынауықты аузын төмен қаратып жалынға жақындаттық — <b>«пах»</b> деген әлсіз дыбыс шықты. Демек, жиналған сутек таза. (Ауамен қоспасы болса, ысылдап қатты қопарылар еді.)<p class="eq">2H₂ + O₂ → 2H₂O</p>')};
+ $('c4').onclick=()=>{S.soap=1;S.pop=0;$('c4').disabled=true;log('Сутек толған сабын көпіршіктері <b>жоғары көтеріледі</b>, себебі сутек ауадан шамамен 14,5 есе жеңіл (M(H₂)=2, ауа ≈ 29).<p><b>Сұрақтарға жауап:</b><br>1) Сутек — түссіз, иіссіз, дәмсіз, ең жеңіл газ, суда нашар ериді.<br>2) Суды ығыстыру әдісімен немесе ыдысты төңкеріп, ауаны ығыстыру әдісімен жинайды.<br>3) Мырыш пен тұз қышқылы арасындағы реакция — <b>орынбасу реакциясы</b>.</p><p class="eq">Zn + 2HCl → ZnCl₂ + H₂↑</p>')}}
+// ===== Оттек =====
+function draw2(){bench();const cx=330;
+ glass();g.beginPath();g.ellipse(cx,350,170,22,0,0,7);g.fill();g.stroke();g.lineWidth=1;
+ if(S.pour){g.fillStyle='rgba(170,215,255,.5)';g.beginPath();g.ellipse(cx,352,160,16,0,0,7);g.fill()}
+ if(S.mn){g.fillStyle='#1a1a1a';[-40,-10,25,55,-70].forEach((d,i)=>{g.beginPath();g.arc(cx+d,352+(i%2?3:-2),5,0,7);g.fill()});
+  if(T%1==0)emit(cx+[-40,-10,25,55,-70][T%5],350,2,{dx:6,sx:.4,v0:-1.4,v1:-.6,life:22,c:'rgba(255,255,255,.9)',r:rnd(1.5,3)});
+  if(T%3==0)emit(cx,340,1,{dx:60,sx:.3,v0:-.6,v1:-.2,life:50,c:'rgba(255,255,255,.35)',r:4})}
+ else if(S.pour&&T%60==0)emit(cx,350,1,{dx:120,sx:.1,v0:-.3,v1:-.2,life:20,c:'rgba(255,255,255,.4)',r:1.5});
+ if(S.spl){const y=S.spl<60?S.spl++*2:120;g.strokeStyle='#c8a060';g.lineWidth=4;g.beginPath();g.moveTo(cx+10,180+y);g.lineTo(cx+150,40+y);g.stroke();g.lineWidth=1;
+  if(y<120){glow(cx+10,180+y,14,'rgba(255,90,20,.9)')}else{flame(cx+10,184+y,.75,'#ffe58a','rgba(255,140,0,.2)');glow(cx+10,165+y,60,'rgba(255,220,120,.35)');
+   if(!S.lit){S.lit=1;log('Бықсыған шырпы <b>жалындап тұтанды</b> — бөлінген газ оттек.<p class="eq">2H₂O₂ —(MnO₂)→ 2H₂O + O₂↑</p><b>Қорытынды:</b> марганец(IV) оксиді — <b>катализатор</b>. Ол реакцияны жылдамдатады, бірақ өзі жұмсалмайды және өзгеріске ұшырамайды: түйіршіктер ерімей, қара күйінде қалды.')}}}}
+function ui2(){S={};$('ctl').innerHTML='<button id="d1">1. H₂O₂ ерітіндісін құю</button><button id="d2" disabled>2. MnO₂ түйіршіктерін салу</button><button id="d3" disabled>3. Бықсыған шырпыны жақындату</button>';
+ log('Петри табақшасы бос. Сутек пероксидінің ерітіндісін құйыңыз.');
+ $('d1').onclick=()=>{S.pour=1;$('d1').disabled=true;$('d2').disabled=false;log('Бөлме температурасында сутек пероксиді өте баяу ыдырайды — реакцияның белгісі байқалмайды.')};
+ $('d2').onclick=()=>{S.mn=1;$('d2').disabled=true;$('d3').disabled=false;log('Қара MnO₂ түйіршіктерінің маңайынан бірден <b>қарқынды газ бөліне</b> бастады.')};
+ $('d3').onclick=()=>{S.spl=1;$('d3').disabled=true;log('Бықсыған шырпыны табақшаға жақындатудамыз…')}}
+function tab(m){mode=m;P=[];$('t1').classList.toggle('on',m==1);$('t2').classList.toggle('on',m==2);m==1?ui1():ui2()}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+(function loop(){T++;mode==1?draw1():draw2();parts();requestAnimationFrame(loop)})();tab(1);
+</script></body></html>
